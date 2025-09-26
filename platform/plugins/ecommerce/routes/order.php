@@ -2,6 +2,8 @@
 
 use Botble\Base\Facades\AdminHelper;
 use Botble\Ecommerce\Facades\EcommerceHelper;
+use Botble\Ecommerce\Http\Controllers\DemandeController;
+use Botble\Ecommerce\Http\Controllers\Fronts\DevisController;
 use Botble\Theme\Facades\Theme;
 use Illuminate\Support\Facades\Route;
 
@@ -155,11 +157,21 @@ AdminHelper::registerRoutes(function (): void {
 
     Route::group(['namespace' => 'Botble\Ecommerce\Http\Controllers', 'prefix' => 'ecommerce'], function (): void {
         Route::group(['prefix' => 'devis', 'as' => 'devis.'], function (): void {
-            Route::resource('', 'DemandeController');
 
+            Route::resource('', 'DemandeController');
+            Route::get('{id}/product-devis', [DemandeController::class, 'productDevis'])
+            ->name('product-devis');
+
+            Route::put('{id}/product-devis', [DemandeController::class, 'updateProductDevis'])->name('update-product-devis'); // Add this line
+            Route::get('{id}/download-pdf', [DemandeController::class, 'downloadDevisPdf'])->name('download-pdf');
 
         });
+
+
+
     });
+
+
 });
 
 Theme::registerRoutes(function (): void {

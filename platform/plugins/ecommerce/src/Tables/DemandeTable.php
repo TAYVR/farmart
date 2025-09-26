@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Botble\Table\Actions\Action;
 
 class DemandeTable extends TableAbstract
 {
@@ -26,10 +27,22 @@ class DemandeTable extends TableAbstract
         $this
             ->model(DemandeDevis::class)
             ->addActions([
-                DeleteAction::make()->route('orders.destroy'),
+                $this->createProductDevisAction(), // Add this new action
+                DeleteAction::make()->route('devis.destroy'),
             ]);
     }
 
+    protected function createProductDevisAction(): Action
+    {
+        return Action::make('product-devis')
+            ->route('devis.product-devis')
+            ->label(trans('plugins/ecommerce::devis.product_devis'))
+            ->icon('fa fa-file-alt')
+            ->attributes([
+                'class' => 'btn btn-sm btn-icon btn-primary me-1',
+                'title' => trans('plugins/ecommerce::devis.product_devis'),
+            ]);
+    }
     public function ajax(): JsonResponse
     {
         $data = $this->table
@@ -51,7 +64,33 @@ class DemandeTable extends TableAbstract
             ->editColumn('company_address', fn(DemandeDevis $item) => $item->demandeInfo?->company_address ?: '&mdash;')
             ->editColumn('company_tax_code', fn(DemandeDevis $item) => $item->demandeInfo?->company_tax_code ?: '&mdash;')
             ->editColumn('company_email', fn(DemandeDevis $item) => $item->demandeInfo?->company_email ?: '&mdash;')
-            ->editColumn('remis', fn(DemandeDevis $item) => $item->remis ? $item->remis . ' %' : '&mdash;');
+            ->editColumn('remis', fn(DemandeDevis $item) => $item->remis ? $item->remis . ' %' : '&mdash;')
+            ->editColumn('actions', function (DemandeDevis $item) {
+                // $viewProductsBtn = '<a href="#" class="btn btn-sm btn-icon btn-info me-1 view-products-btn"
+                //     data-bs-toggle="modal" data-bs-target="#products-modal"
+                //     data-action="view-products" data-id="' . $item->id . '">
+                //     <i class="fa fa-eye"></i>
+                // </a>';
+
+                $productDevisBtn = '<a href="' . route('devis.product-devis', $item->id) . '"
+                    class="btn btn-sm btn-icon btn-primary me-1"
+                    title="' . trans('plugins/ecommerce::devis.product_devis') . '">
+                    <i class="fa fa-file-alt"></i>
+                </a>';
+
+                $deleteBtn = '<a href="#" class="btn btn-sm btn-icon btn-danger deleteDialog"
+                    data-bs-toggle="tooltip" data-section="' . route('devis.destroy', $item->id) . '"
+                    role="button" data-bs-original-title="' . trans('core/base::tables.delete_entry') . '">
+                    <i class="fa fa-trash"></i>
+                </a>';
+
+                return  $productDevisBtn . $deleteBtn;
+            })
+            ->setRowAttr([
+                'data-id' => function (DemandeDevis $item) {
+                    return $item->id;
+                }
+            ]);
 
         $data = $data->filter(fn($query) => $this->filterOrders($query));
 
@@ -62,7 +101,7 @@ class DemandeTable extends TableAbstract
     {
         return $this->getModel()
             ->query()
-            ->with(['demandeInfo', 'customer'])
+            ->with(['demandeInfo', 'customer', 'products', 'products.product'])
             ->select([
                 'id',
                 'customer_id',
@@ -95,6 +134,9 @@ class DemandeTable extends TableAbstract
             Column::make('remis')->title(trans('plugins/ecommerce::order.discount'))->orderable(false),
 
             CreatedAtColumn::make(),
+
+            // Add actions column if not already present
+            // Column::make('actions')->title(trans('core/base::tables.actions'))->alignCenter()->orderable(false)->searchable(false),
         ];
     }
 
@@ -137,9 +179,8 @@ class DemandeTable extends TableAbstract
 
     public function renderTable($data = [], $mergeData = []): View|Factory|Response
     {
-        if ($this->isEmpty()) {
-            return view('plugins/ecommerce::orders.intro');
-        }
+        // Add the modal to the view data
+        $mergeData['showProductsModal'] = true;
 
         return parent::renderTable($data, $mergeData);
     }
