@@ -183,10 +183,10 @@
 
              <table style="width: 100%; margin-bottom: 10px; border:none;">
                 <tr style="border:none;">
-                    <td style="width: 20%; vertical-align: top; border:none;">
+                    <td style="width: 16%; vertical-align: top; border:none;">
 
                     </td>
-                    <td style="width: 40%; vertical-align: top; border:none;">
+                    <td style="width: 42%; vertical-align: top; border:none;">
                         <table class="table-date">
                             <tr>
                                 <td>Date</td>
@@ -200,7 +200,7 @@
                             </tr>
                         </table>
                     </td>
-                    <td style="width: 40%; text-align: right; vertical-align: top; border:none;">
+                    <td style="width: 42%; text-align: right; vertical-align: top; border:none;">
                         <div
                             style="border:1px solid #000;border-radius: 5px; padding:20px 15px; display: inline-block; text-align: center; margin-right: 25px;">
 
